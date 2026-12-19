@@ -22,126 +22,148 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text("SpotNote"),
-        centerTitle: true,
-        leading: Icon(Icons.local_cafe),
-        actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.info_outline)),
-        ],
-      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Form(
-              key: _key,
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 420),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: 24),
-                  CircleAvatar(
-                    radius: 44,
-                    backgroundColor: Colors.teal,
-                    child: Icon(
-                      Icons.local_cafe,
-                      size: 40,
-                      color: Colors.white,
+                  Center(
+                    child: Container(
+                      width: 78,
+                      height: 78,
+                      decoration: BoxDecoration(
+                        color: cs.surface,
+                        borderRadius: const BorderRadius.all(Radius.circular(4)),
+                        border: Border.all(color: cs.primary, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: cs.primary.withAlpha(64),
+                            blurRadius: 18,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.local_cafe_rounded,
+                        size: 38,
+                        color: cs.primary,
+                      ),
                     ),
                   ),
-                  // Image.asset("lib/assets/images.png"),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 20),
+                  Text(
+                    "SpotNote",
+                    textAlign: TextAlign.center,
+                    style: tt.headlineLarge?.copyWith(
+                      color: cs.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   Text(
                     "Log quiet study & coffee spots",
-                    style: TextStyle(fontSize: 16, color: Colors.black87),
-                  ),
-                  SizedBox(height: 32),
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: "Enter your Email",
-                        labelText: "Email",
-                        prefixIcon: Icon(Icons.email),
-                      ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return "Email is required";
-                        }
-                        return null;
-                      },
+                    textAlign: TextAlign.center,
+                    style: tt.bodyMedium?.copyWith(
+                      color: cs.onSurfaceVariant,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: TextFormField(
-                      controller: _passwordController,
-                      obscureText: isObsecure,
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: "Enter your Password",
-                        labelText: "Password",
-                        prefixIcon: Icon(Icons.lock),
-                        suffixIcon: IconButton(
-                          onPressed: () {
-                            setState(() {
-                              isObsecure = !isObsecure;
-                            });
-                          },
-                          icon: Icon(
-                            isObsecure
-                                ? Icons.visibility_off
-                                : Icons.remove_red_eye,
-                          ),
+                  const SizedBox(height: 28),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: Form(
+                        key: _key,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              decoration: const InputDecoration(
+                                hintText: "you@university.edu",
+                                labelText: "Email",
+                                prefixIcon: Icon(Icons.email_outlined),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return "Email is required";
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 16),
+                            TextFormField(
+                              controller: _passwordController,
+                              obscureText: isObsecure,
+                              decoration: InputDecoration(
+                                hintText: "At least 8 characters",
+                                labelText: "Password",
+                                prefixIcon: const Icon(Icons.lock_outline),
+                                suffixIcon: IconButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      isObsecure = !isObsecure;
+                                    });
+                                  },
+                                  icon: Icon(
+                                    isObsecure
+                                        ? Icons.visibility_off_outlined
+                                        : Icons.visibility_outlined,
+                                  ),
+                                ),
+                              ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return "Password is required";
+                                }
+                                if (value.length < 8) {
+                                  return "Password must be at least 8 characters";
+                                }
+                                return null;
+                              },
+                            ),
+                            const SizedBox(height: 24),
+                            ElevatedButton(
+                              onPressed: () {
+                                if (_key.currentState!.validate()) {
+                                  print("Email typed: ${_emailController.text}");
+                                  print(
+                                      "Password typed: ${_passwordController.text}");
+                                  Navigator.pushNamed(
+                                    context,
+                                    "/nav",
+                                    arguments: _emailController.text,
+                                  );
+                                }
+                              },
+                              child: const Text("Sign In"),
+                            ),
+                            const SizedBox(height: 10),
+                            OutlinedButton(
+                              onPressed: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      "Enter any email and an 8+ character password to continue.",
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text("Create Account"),
+                            ),
+                          ],
                         ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return "Password is required";
-                        }
-                        if (value.length < 8) {
-                          return "Password must be at least 8 characters";
-                        }
-                        return null;
-                      },
                     ),
-                  ),
-                  SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      if (_key.currentState!.validate()) {
-                        print("Email typed: ${_emailController.text}");
-                        print("Password typed: ${_passwordController.text}");
-                        Navigator.pushNamed(
-                          context,
-                          "/nav",
-                          arguments: _emailController.text,
-                        );
-                      }
-                    },
-                    child: Text("Login"),
-                    style: ButtonStyle(
-                      backgroundColor: WidgetStatePropertyAll(Colors.teal),
-                      foregroundColor: WidgetStatePropertyAll(Colors.white),
-                      minimumSize: WidgetStatePropertyAll(Size(160, 44)),
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            "Enter any email and an 8+ character password to continue.",
-                          ),
-                        ),
-                      );
-                    },
-                    child: Text("Register"),
                   ),
                 ],
               ),
