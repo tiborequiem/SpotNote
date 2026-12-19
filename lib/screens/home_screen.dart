@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
 import '../services/firestore_service.dart';
+import '../widgets/pixel_art.dart';
 
 // Helper function with optional positional parameters
 var tagChip = ([
   String label = "Wi-Fi",
-  IconData icon = Icons.wifi,
+  PixelIconType icon = PixelIconType.wifi,
   Color cl = const Color(0xFFF2B552),
 ]) {
   return Padding(
@@ -15,12 +16,13 @@ var tagChip = ([
         Container(
           width: 54,
           height: 54,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             color: const Color(0xFF141016),
             borderRadius: const BorderRadius.all(Radius.circular(4)),
             border: Border.all(color: cl, width: 2),
           ),
-          child: Icon(icon, color: cl, size: 24),
+          child: PixelIcon(type: icon, color: cl, size: 26),
         ),
         const SizedBox(height: 6),
         Text(
@@ -52,11 +54,27 @@ class _HomeScreenState extends State<HomeScreen> {
   bool isLoading = true;
   String? errorMessage;
 
-  final List<Map<String, dynamic>> categories = [
-    {"title": "Cafe", "icon": Icons.local_cafe_rounded, "color": const Color(0xFFF2B552)},
-    {"title": "Library", "icon": Icons.menu_book_rounded, "color": const Color(0xFF6B8F6B)},
-    {"title": "Co-Work", "icon": Icons.groups_rounded, "color": const Color(0xFFD96B43)},
-    {"title": "Rooftop", "icon": Icons.nights_stay_rounded, "color": const Color(0xFFE8C170)},
+  final List<Map<String, Object>> categories = [
+    {
+      "title": "Cafe",
+      "icon": PixelIconType.cafe,
+      "color": const Color(0xFFF2B552),
+    },
+    {
+      "title": "Library",
+      "icon": PixelIconType.library,
+      "color": const Color(0xFF6B8F6B),
+    },
+    {
+      "title": "Co-Work",
+      "icon": PixelIconType.cowork,
+      "color": const Color(0xFFD96B43),
+    },
+    {
+      "title": "Rooftop",
+      "icon": PixelIconType.rooftop,
+      "color": const Color(0xFFE8C170),
+    },
   ];
 
   @override
@@ -92,25 +110,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final TextTheme tt = Theme.of(context).textTheme;
 
-    String featuredTitle =
-        spots.isNotEmpty ? spots[0].name : "Welcome, ${widget.name}";
     String featuredSubtitle = spots.isNotEmpty
-        ? "${spots[0].category} · ${spots[0].getVibe()}"
+        ? "Featured: ${spots[0].name} · ${spots[0].getVibe()}"
         : "Add your first study spot in Manage";
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text("SpotNote"),
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-        ),
         actions: [
           IconButton(
             onPressed: loadSpots,
             icon: const Icon(Icons.refresh_rounded),
+            tooltip: "Refresh spots",
           ),
         ],
       ),
@@ -125,94 +137,80 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Lamplight Hero Stack Banner
-              Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: 152,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF292024), Color(0xFF3E2720)],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: const BorderRadius.all(Radius.circular(4)),
-                      border: Border.all(color: cs.primary, width: 2),
-                      boxShadow: [
-                        BoxShadow(
-                          color: cs.primary.withAlpha(38),
-                          blurRadius: 16,
-                        ),
-                      ],
+              // Animated Pure-Code Pixel Study Desk Hero Banner
+              Container(
+                width: double.infinity,
+                height: 186,
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(4)),
+                  border: Border.all(color: cs.primary, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: cs.primary.withAlpha(45),
+                      blurRadius: 16,
                     ),
-                  ),
-                  Positioned(
-                    right: 16,
-                    top: 16,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerLowest,
-                        borderRadius: const BorderRadius.all(Radius.circular(4)),
-                        border: Border.all(color: cs.outline, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.favorite_rounded,
-                        color: cs.tertiary,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    top: 16,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: cs.surfaceContainerLowest,
-                        borderRadius: const BorderRadius.all(Radius.circular(4)),
-                        border: Border.all(color: cs.primary, width: 1.5),
-                      ),
-                      child: Text(
-                        "${spots.length} saved spots",
-                        style: tt.labelLarge?.copyWith(
-                          color: cs.primary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 16,
-                    bottom: 18,
-                    right: 16,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          featuredTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: tt.headlineSmall?.copyWith(
-                            color: cs.onSurface,
-                            fontWeight: FontWeight.w700,
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.all(Radius.circular(2)),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      const PixelStudyDeskBanner(),
+                      Positioned(
+                        left: 14,
+                        top: 14,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: cs.surfaceContainerLowest.withAlpha(225),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(4)),
+                            border: Border.all(color: cs.primary, width: 1.5),
+                          ),
+                          child: Text(
+                            "${spots.length} saved spots",
+                            style: tt.labelLarge?.copyWith(
+                              color: cs.primary,
+                              fontSize: 12,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          featuredSubtitle,
-                          style: tt.bodySmall?.copyWith(
-                            color: cs.onSurfaceVariant,
-                          ),
+                      ),
+                      Positioned(
+                        left: 14,
+                        bottom: 14,
+                        right: 14,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Welcome back, ${widget.name}",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.headlineSmall?.copyWith(
+                                color: cs.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              featuredSubtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.primary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
               const SizedBox(height: 24),
               Text("Quick Filters", style: tt.titleLarge),
@@ -221,11 +219,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    tagChip("Wi-Fi", Icons.wifi_rounded, const Color(0xFF6B8F6B)),
-                    tagChip("Outlets", Icons.power_rounded, const Color(0xFFF2B552)),
-                    tagChip("Quiet", Icons.volume_off_rounded, const Color(0xFFE8C170)),
-                    tagChip("Cafe", Icons.local_cafe_rounded, const Color(0xFFD96B43)),
-                    tagChip("Library", Icons.menu_book_rounded, const Color(0xFF88A99A)),
+                    tagChip("Wi-Fi", PixelIconType.wifi, const Color(0xFF6B8F6B)),
+                    tagChip("Outlets", PixelIconType.outlets, const Color(0xFFF2B552)),
+                    tagChip("Quiet", PixelIconType.quiet, const Color(0xFFE8C170)),
+                    tagChip("Cafe", PixelIconType.cafe, const Color(0xFFD96B43)),
+                    tagChip("Library", PixelIconType.library, const Color(0xFF88A99A)),
                   ],
                 ),
               ),
@@ -281,7 +279,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             color: cs.surfaceContainerLowest,
-                            borderRadius: const BorderRadius.all(Radius.circular(4)),
+                            borderRadius:
+                                const BorderRadius.all(Radius.circular(4)),
                             border: Border.all(color: cs.outline, width: 2),
                           ),
                           child: Text(
@@ -352,10 +351,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   childAspectRatio: 1.65,
                 ),
                 itemBuilder: (context, index) {
+                  final cat = categories[index];
                   return CategoryCard(
-                    title: categories[index]["title"],
-                    icon: categories[index]["icon"],
-                    color: categories[index]["color"],
+                    title: cat["title"] as String,
+                    icon: cat["icon"] as PixelIconType,
+                    color: cat["color"] as Color,
                   );
                 },
               ),
@@ -369,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class CategoryCard extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final PixelIconType icon;
   final Color color;
 
   const CategoryCard({
@@ -396,7 +396,7 @@ class CategoryCard extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(4)),
               border: Border.all(color: color, width: 2),
             ),
-            child: Icon(icon, color: color, size: 24),
+            child: PixelIcon(type: icon, color: color, size: 26),
           ),
           const SizedBox(height: 8),
           Text(title, style: tt.titleMedium),
