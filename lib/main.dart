@@ -153,8 +153,7 @@ ThemeData buildLamplightPixelTheme() {
         color: lamplight,
         fontSize: 15,
         fontWeight: FontWeight.w700,
-        inherit: true,
-      ),
+      ).copyWith(inherit: true),
       prefixIconColor: mutedTaupe,
       suffixIconColor: mutedTaupe,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -189,12 +188,10 @@ ThemeData buildLamplightPixelTheme() {
       selectedLabelStyle: GoogleFonts.pixelifySans(
         fontWeight: FontWeight.w700,
         fontSize: 13,
-        inherit: true,
-      ),
+      ).copyWith(inherit: true),
       unselectedLabelStyle: GoogleFonts.pixelifySans(
         fontSize: 12,
-        inherit: true,
-      ),
+      ).copyWith(inherit: true),
     ),
 
     floatingActionButtonTheme: FloatingActionButtonThemeData(
