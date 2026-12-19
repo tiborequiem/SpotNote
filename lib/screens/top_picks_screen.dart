@@ -45,30 +45,48 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text("Top Picks (Rating > 4.0)"),
-        centerTitle: true,
+        title: const Text("Top Picks"),
         actions: [
-          IconButton(onPressed: loadTopSpots, icon: Icon(Icons.refresh)),
+          IconButton(
+            onPressed: loadTopSpots,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
         ],
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? const Center(child: CircularProgressIndicator())
           : errorMessage != null
               ? Center(
                   child: Text(
                     errorMessage!,
-                    style: TextStyle(color: Colors.red),
+                    style: TextStyle(color: cs.error),
                   ),
                 )
               : topSpots.isEmpty
                   ? Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Text(
-                          "No spots rated above 4.0 yet.",
-                          textAlign: TextAlign.center,
+                        padding: const EdgeInsets.all(24.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.star_outline_rounded,
+                              size: 48,
+                              color: cs.onSurfaceVariant,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              "No spots rated above 4.0 yet.",
+                              style: tt.bodyMedium?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     )
@@ -79,17 +97,55 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
                         StudySpot spot = topSpots[index];
                         return Card(
                           child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.teal,
-                              child: Icon(Icons.star, color: Colors.white),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
                             ),
-                            title: Text(spot.name),
-                            subtitle: Text(
-                              "ID: ${spot.id} | ${spot.category} | ${spot.getVibe()}",
+                            leading: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerLowest,
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(4)),
+                                border: Border.all(color: cs.primary, width: 2),
+                              ),
+                              child: Icon(
+                                Icons.star_rounded,
+                                color: cs.primary,
+                              ),
                             ),
-                            trailing: Text(
-                              StudySpot.formatRating(rating: spot.rating),
-                              style: TextStyle(fontWeight: FontWeight.bold),
+                            title: Text(spot.name, style: tt.titleMedium),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Text(
+                                "${spot.id} · ${spot.category} · ${spot.getVibe()}",
+                                style: tt.bodySmall?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            trailing: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: cs.surfaceContainerLowest,
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(4)),
+                                border: Border.all(
+                                  color: cs.secondary,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Text(
+                                StudySpot.formatRating(rating: spot.rating),
+                                style: tt.labelLarge?.copyWith(
+                                  fontSize: 12,
+                                  color: cs.secondary,
+                                ),
+                              ),
                             ),
                           ),
                         );
