@@ -14,17 +14,17 @@ void main() async {
 }
 
 ThemeData buildLamplightPixelTheme() {
-  const Color twilightBg = Color(0xFF1A151C);     // Night shadow canvas
-  const Color woodSurface = Color(0xFF292024);    // Mahogany cards & bars
-  const Color recessedDark = Color(0xFF141016);   // Inset inputs & badges
-  const Color walnutBorder = Color(0xFF57423B);   // Crisp 2px pixel outline
-  const Color lamplight = Color(0xFFF2B552);      // Desk lamp golden amber
-  const Color lampRim = Color(0xFFFFDF8E);        // Warm button highlight edge
-  const Color plantSage = Color(0xFF6B8F6B);      // Desk foliage secondary
-  const Color emberOrange = Color(0xFFD96B43);    // Fireplace alert / delete
-  const Color creamPaper = Color(0xFFF2E4C9);     // Warm notebook text
-  const Color mutedTaupe = Color(0xFFA38F82);     // Hints & inactive icons
-  const Color deepInk = Color(0xFF1A1412);        // Text on bright amber
+  const Color twilightBg = Color(0xFF1A151C);
+  const Color woodSurface = Color(0xFF292024);
+  const Color recessedDark = Color(0xFF141016);
+  const Color walnutBorder = Color(0xFF57423B);
+  const Color lamplight = Color(0xFFF2B552);
+  const Color lampRim = Color(0xFFFFDF8E);
+  const Color plantSage = Color(0xFF6B8F6B);
+  const Color emberOrange = Color(0xFFD96B43);
+  const Color creamPaper = Color(0xFFF2E4C9);
+  const Color mutedTaupe = Color(0xFFA38F82);
+  const Color deepInk = Color(0xFF1A1412);
 
   const BorderRadius pixelRadius = BorderRadius.all(Radius.circular(4));
   const BorderSide woodBorder = BorderSide(color: walnutBorder, width: 2);
@@ -48,7 +48,7 @@ ThemeData buildLamplightPixelTheme() {
     useMaterial3: true,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: twilightBg,
-    canvasColor: woodSurface, // Colors dropdown menus in dark wood
+    canvasColor: woodSurface,
     splashFactory: NoSplash.splashFactory,
 
     colorScheme: const ColorScheme.dark(
@@ -144,16 +144,26 @@ ThemeData buildLamplightPixelTheme() {
       ),
     ),
 
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: lamplight,
+        textStyle: GoogleFonts.pixelifySans(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: recessedDark,
-      hintStyle: const TextStyle(color: mutedTaupe, fontSize: 13, inherit: true),
-      labelStyle: const TextStyle(color: mutedTaupe, fontSize: 13, inherit: true),
+      hintStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
+      labelStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
       floatingLabelStyle: GoogleFonts.pixelifySans(
         color: lamplight,
         fontSize: 15,
         fontWeight: FontWeight.w700,
-      ).copyWith(inherit: true),
+      ),
       prefixIconColor: mutedTaupe,
       suffixIconColor: mutedTaupe,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -188,10 +198,8 @@ ThemeData buildLamplightPixelTheme() {
       selectedLabelStyle: GoogleFonts.pixelifySans(
         fontWeight: FontWeight.w700,
         fontSize: 13,
-      ).copyWith(inherit: true),
-      unselectedLabelStyle: GoogleFonts.pixelifySans(
-        fontSize: 12,
-      ).copyWith(inherit: true),
+      ),
+      unselectedLabelStyle: GoogleFonts.pixelifySans(fontSize: 12),
     ),
 
     floatingActionButtonTheme: FloatingActionButtonThemeData(
@@ -216,6 +224,24 @@ ThemeData buildLamplightPixelTheme() {
       checkColor: const WidgetStatePropertyAll(deepInk),
       side: woodBorder,
       shape: const RoundedRectangleBorder(borderRadius: pixelRadius),
+    ),
+
+    dialogTheme: DialogThemeData(
+      backgroundColor: woodSurface,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(
+        borderRadius: pixelRadius,
+        side: lampBorder,
+      ),
+      titleTextStyle: GoogleFonts.pixelifySans(
+        color: lamplight,
+        fontSize: 21,
+        fontWeight: FontWeight.w700,
+      ),
+      contentTextStyle: GoogleFonts.spaceMono(
+        color: creamPaper,
+        fontSize: 13,
+      ),
     ),
 
     snackBarTheme: SnackBarThemeData(
