@@ -147,12 +147,13 @@ ThemeData buildLamplightPixelTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: recessedDark,
-      hintStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
-      labelStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
+      hintStyle: const TextStyle(color: mutedTaupe, fontSize: 13, inherit: true),
+      labelStyle: const TextStyle(color: mutedTaupe, fontSize: 13, inherit: true),
       floatingLabelStyle: GoogleFonts.pixelifySans(
         color: lamplight,
         fontSize: 15,
         fontWeight: FontWeight.w700,
+        inherit: true,
       ),
       prefixIconColor: mutedTaupe,
       suffixIconColor: mutedTaupe,
@@ -188,8 +189,12 @@ ThemeData buildLamplightPixelTheme() {
       selectedLabelStyle: GoogleFonts.pixelifySans(
         fontWeight: FontWeight.w700,
         fontSize: 13,
+        inherit: true,
       ),
-      unselectedLabelStyle: GoogleFonts.pixelifySans(fontSize: 12),
+      unselectedLabelStyle: GoogleFonts.pixelifySans(
+        fontSize: 12,
+        inherit: true,
+      ),
     ),
 
     floatingActionButtonTheme: FloatingActionButtonThemeData(
