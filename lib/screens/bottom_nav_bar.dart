@@ -17,12 +17,24 @@ class _BottomNavBarState extends State<BottomNavBar> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme cs = Theme.of(context).colorScheme;
-    final String userEmail =
-        (ModalRoute.of(context)?.settings.arguments as String?) ?? "Student";
+    final Object? args = ModalRoute.of(context)?.settings.arguments;
+
+    String userName = "Student";
+    String userEmail = "student@spotnote.app";
+
+    if (args is Map) {
+      final String? n = args["name"] as String?;
+      final String? e = args["email"] as String?;
+      if (n != null && n.trim().isNotEmpty) userName = n.trim();
+      if (e != null && e.trim().isNotEmpty) userEmail = e.trim();
+    } else if (args is String && args.trim().isNotEmpty) {
+      userName = args.trim();
+      userEmail = args.trim();
+    }
 
     List<Widget> widgetOptions = <Widget>[
       HomeScreen(
-        name: userEmail,
+        name: userName,
         onAddTap: () {
           setState(() {
             idx = 2;
@@ -31,7 +43,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       ),
       const TopPicksScreen(),
       const ManageSpotsScreen(),
-      SettingsScreen(userEmail: userEmail),
+      SettingsScreen(userName: userName, userEmail: userEmail),
     ];
 
     return Scaffold(
