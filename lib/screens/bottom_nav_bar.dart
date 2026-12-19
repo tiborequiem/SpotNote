@@ -16,6 +16,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
     final String userEmail =
         (ModalRoute.of(context)?.settings.arguments as String?) ?? "Student";
 
@@ -34,23 +35,42 @@ class _BottomNavBarState extends State<BottomNavBar> {
     ];
 
     return Scaffold(
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          setState(() {
-            idx = index;
-          });
-        },
-        currentIndex: idx,
-        unselectedItemColor: Colors.black54,
-        selectedItemColor: Colors.teal,
-        items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
-          BottomNavigationBarItem(icon: Icon(Icons.star), label: "Top Picks"),
-          BottomNavigationBarItem(icon: Icon(Icons.edit_note), label: "Manage"),
-          BottomNavigationBarItem(
-              icon: Icon(Icons.settings), label: "Settings"),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: cs.outline, width: 2),
+          ),
+        ),
+        child: BottomNavigationBar(
+          onTap: (index) {
+            setState(() {
+              idx = index;
+            });
+          },
+          currentIndex: idx,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_outlined),
+              activeIcon: Icon(Icons.home_rounded),
+              label: "Home",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.star_outline_rounded),
+              activeIcon: Icon(Icons.star_rounded),
+              label: "Top Picks",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.edit_note_outlined),
+              activeIcon: Icon(Icons.edit_note_rounded),
+              label: "Manage",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings_outlined),
+              activeIcon: Icon(Icons.settings_rounded),
+              label: "Settings",
+            ),
+          ],
+        ),
       ),
       body: widgetOptions[idx],
     );
