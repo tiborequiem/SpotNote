@@ -140,7 +140,10 @@ class _ManageSpotsScreenState extends State<ManageSpotsScreen> {
     final TextTheme tt = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Manage Spots")),
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text("Manage Spots"),
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
