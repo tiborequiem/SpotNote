@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
 import '../services/firestore_service.dart';
+import '../widgets/pixel_art.dart';
 
 class TopPicksScreen extends StatefulWidget {
   const TopPicksScreen({super.key});
@@ -50,6 +51,7 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
 
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: const Text("Top Picks"),
         actions: [
           IconButton(
@@ -74,9 +76,9 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
-                              Icons.star_outline_rounded,
-                              size: 48,
+                            PixelIcon(
+                              type: PixelIconType.star,
+                              size: 54,
                               color: cs.onSurfaceVariant,
                             ),
                             const SizedBox(height: 12),
@@ -104,15 +106,17 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
                             leading: Container(
                               width: 44,
                               height: 44,
+                              alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: cs.surfaceContainerLowest,
                                 borderRadius:
                                     const BorderRadius.all(Radius.circular(4)),
                                 border: Border.all(color: cs.primary, width: 2),
                               ),
-                              child: Icon(
-                                Icons.star_rounded,
+                              child: PixelIcon(
+                                type: PixelIconType.star,
                                 color: cs.primary,
+                                size: 24,
                               ),
                             ),
                             title: Text(spot.name, style: tt.titleMedium),
