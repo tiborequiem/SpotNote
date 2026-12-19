@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "852713549283",
+    "project_id": "spotnote-8f972",
+    "storage_bucket": "spotnote-8f972.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:852713549283:android:752b5a9b2bdeb76b3b44d6",
+        "android_client_info": {
+          "package_name": "com.example.spot_note"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBK8hS0z9c20ApFpVzJlIddbAUnP4GfINE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
