@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'home_screen.dart';
 import 'top_picks_screen.dart';
@@ -19,8 +20,11 @@ class _BottomNavBarState extends State<BottomNavBar> {
     final ColorScheme cs = Theme.of(context).colorScheme;
     final Object? args = ModalRoute.of(context)?.settings.arguments;
 
-    String userName = "Student";
-    String userEmail = "student@spotnote.app";
+    final User? currentUser = FirebaseAuth.instance.currentUser;
+    String userName = (currentUser?.displayName?.trim().isNotEmpty ?? false)
+        ? currentUser!.displayName!.trim()
+        : (currentUser?.email?.split('@').first ?? "Student");
+    String userEmail = currentUser?.email ?? "student@spotnote.app";
 
     if (args is Map) {
       final String? n = args["name"] as String?;

@@ -12,7 +12,20 @@
           "package_name": "com.example.spot_note"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "852713549283-tdt8gfsk1n1rvk1kg32qclhkgf2elrn5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.spot_note",
+            "certificate_hash": "b2d80de2b10345ba6daa5261ae845a07202d5d04"
+          }
+        },
+        {
+          "client_id": "852713549283-gu95pkt0j0j94ri3a4h6ed93878e8qpa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBK8hS0z9c20ApFpVzJlIddbAUnP4GfINE"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "852713549283-gu95pkt0j0j94ri3a4h6ed93878e8qpa.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "852713549283-tgupd5unghssi585qo3a6nl6ep0svei1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.spotNote"
+              }
+            }
+          ]
         }
       }
     }
