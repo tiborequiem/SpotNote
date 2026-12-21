@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
+import '../services/cozy_feedback_service.dart';
 import '../services/firestore_service.dart';
 
 class ManageSpotsScreen extends StatefulWidget {
@@ -78,6 +79,7 @@ class _ManageSpotsScreenState extends State<ManageSpotsScreen> {
       _idController.clear();
       _nameController.clear();
       _ratingController.clear();
+      CozyFeedbackService.instance.playChime();
       showMessage("Saved ${newSpot.name} (${newSpot.id})");
       await loadSpots();
     } catch (e) {
@@ -88,6 +90,7 @@ class _ManageSpotsScreenState extends State<ManageSpotsScreen> {
   Future<void> seedSamples() async {
     try {
       await _service.addSampleSpots();
+      CozyFeedbackService.instance.playChime();
       showMessage("Added spot_01 and spot_02.");
       await loadSpots();
     } catch (e) {
@@ -110,6 +113,7 @@ class _ManageSpotsScreenState extends State<ManageSpotsScreen> {
 
     try {
       await _service.updateCrowdLevel(spot.id, nextLevel);
+      CozyFeedbackService.instance.playPopOn();
       showMessage("Updated ${spot.id} to $nextLevel crowd.");
       await loadSpots();
     } catch (e) {
@@ -120,6 +124,7 @@ class _ManageSpotsScreenState extends State<ManageSpotsScreen> {
   Future<void> deleteSpot(String id) async {
     try {
       await _service.deleteSpot(id);
+      CozyFeedbackService.instance.playPopOff();
       showMessage("Deleted $id.");
       await loadSpots();
     } catch (e) {

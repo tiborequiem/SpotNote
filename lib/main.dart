@@ -5,31 +5,33 @@ import 'package:google_fonts/google_fonts.dart';
 import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/bottom_nav_bar.dart';
+import 'services/cozy_feedback_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+  CozyFeedbackService.instance.init();
   runApp(const SpotNoteApp());
 }
 
 ThemeData buildLamplightPixelTheme() {
-  const Color twilightBg = Color(0xFF1A151C);
-  const Color woodSurface = Color(0xFF292024);
-  const Color recessedDark = Color(0xFF141016);
-  const Color walnutBorder = Color(0xFF57423B);
-  const Color lamplight = Color(0xFFF2B552);
-  const Color lampRim = Color(0xFFFFDF8E);
-  const Color plantSage = Color(0xFF6B8F6B);
-  const Color emberOrange = Color(0xFFD96B43);
-  const Color creamPaper = Color(0xFFF2E4C9);
-  const Color mutedTaupe = Color(0xFFA38F82);
-  const Color deepInk = Color(0xFF1A1412);
+  const Color twilightBg = Color(0xFF19161D);
+  const Color woodSurface = Color(0xFF262127);
+  const Color recessedDark = Color(0xFF131117);
+  const Color walnutBorder = Color(0xFF4B4042);
+  const Color plantSage = Color(0xFF749E75);
+  const Color sageRim = Color(0xFF96BD96);
+  const Color mutedAmber = Color(0xFFDFA85A);
+  const Color emberOrange = Color(0xFFD47252);
+  const Color creamPaper = Color(0xFFEDE6DC);
+  const Color mutedTaupe = Color(0xFF9E938E);
+  const Color deepInk = Color(0xFF161816);
 
   const BorderRadius pixelRadius = BorderRadius.all(Radius.circular(4));
   const BorderSide woodBorder = BorderSide(color: walnutBorder, width: 2);
-  const BorderSide lampBorder = BorderSide(color: lamplight, width: 2);
+  const BorderSide primaryBorder = BorderSide(color: plantSage, width: 2);
 
   final TextTheme monoBase = GoogleFonts.spaceMonoTextTheme(
     ThemeData.dark().textTheme,
@@ -53,9 +55,9 @@ ThemeData buildLamplightPixelTheme() {
     splashFactory: NoSplash.splashFactory,
 
     colorScheme: const ColorScheme.dark(
-      primary: lamplight,
+      primary: plantSage,
       onPrimary: deepInk,
-      secondary: plantSage,
+      secondary: mutedAmber,
       onSecondary: deepInk,
       tertiary: emberOrange,
       onTertiary: deepInk,
@@ -82,9 +84,9 @@ ThemeData buildLamplightPixelTheme() {
     ),
 
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: lamplight,
-      selectionColor: lamplight.withAlpha(77),
-      selectionHandleColor: lamplight,
+      cursorColor: plantSage,
+      selectionColor: plantSage.withAlpha(77),
+      selectionHandleColor: plantSage,
     ),
 
     appBarTheme: AppBarTheme(
@@ -94,7 +96,7 @@ ThemeData buildLamplightPixelTheme() {
       scrolledUnderElevation: 0,
       centerTitle: true,
       titleTextStyle: GoogleFonts.pixelifySans(
-        color: lamplight,
+        color: plantSage,
         fontSize: 22,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.6,
@@ -114,7 +116,7 @@ ThemeData buildLamplightPixelTheme() {
 
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: lamplight,
+        backgroundColor: plantSage,
         foregroundColor: deepInk,
         elevation: 0,
         minimumSize: const Size(0, 48),
@@ -125,7 +127,7 @@ ThemeData buildLamplightPixelTheme() {
         ),
         shape: const RoundedRectangleBorder(
           borderRadius: pixelRadius,
-          side: BorderSide(color: lampRim, width: 2),
+          side: BorderSide(color: sageRim, width: 2),
         ),
       ),
     ),
@@ -147,7 +149,7 @@ ThemeData buildLamplightPixelTheme() {
 
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: lamplight,
+        foregroundColor: plantSage,
         textStyle: GoogleFonts.pixelifySans(
           fontSize: 16,
           fontWeight: FontWeight.w700,
@@ -161,7 +163,7 @@ ThemeData buildLamplightPixelTheme() {
       hintStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
       labelStyle: const TextStyle(color: mutedTaupe, fontSize: 13),
       floatingLabelStyle: GoogleFonts.pixelifySans(
-        color: lamplight,
+        color: plantSage,
         fontSize: 15,
         fontWeight: FontWeight.w700,
       ),
@@ -178,7 +180,7 @@ ThemeData buildLamplightPixelTheme() {
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: pixelRadius,
-        borderSide: lampBorder,
+        borderSide: primaryBorder,
       ),
       errorBorder: const OutlineInputBorder(
         borderRadius: pixelRadius,
@@ -192,7 +194,7 @@ ThemeData buildLamplightPixelTheme() {
 
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: woodSurface,
-      selectedItemColor: lamplight,
+      selectedItemColor: plantSage,
       unselectedItemColor: mutedTaupe,
       elevation: 0,
       type: BottomNavigationBarType.fixed,
@@ -204,7 +206,7 @@ ThemeData buildLamplightPixelTheme() {
     ),
 
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: lamplight,
+      backgroundColor: plantSage,
       foregroundColor: deepInk,
       elevation: 0,
       extendedTextStyle: GoogleFonts.pixelifySans(
@@ -213,13 +215,13 @@ ThemeData buildLamplightPixelTheme() {
       ),
       shape: const RoundedRectangleBorder(
         borderRadius: pixelRadius,
-        side: BorderSide(color: lampRim, width: 2),
+        side: BorderSide(color: sageRim, width: 2),
       ),
     ),
 
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return lamplight;
+        if (states.contains(WidgetState.selected)) return plantSage;
         return recessedDark;
       }),
       checkColor: const WidgetStatePropertyAll(deepInk),
@@ -232,10 +234,10 @@ ThemeData buildLamplightPixelTheme() {
       elevation: 0,
       shape: const RoundedRectangleBorder(
         borderRadius: pixelRadius,
-        side: lampBorder,
+        side: primaryBorder,
       ),
       titleTextStyle: GoogleFonts.pixelifySans(
-        color: lamplight,
+        color: plantSage,
         fontSize: 21,
         fontWeight: FontWeight.w700,
       ),
@@ -254,12 +256,12 @@ ThemeData buildLamplightPixelTheme() {
       behavior: SnackBarBehavior.floating,
       shape: const RoundedRectangleBorder(
         borderRadius: pixelRadius,
-        side: lampBorder,
+        side: primaryBorder,
       ),
     ),
 
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: lamplight,
+      color: plantSage,
     ),
 
     dividerTheme: const DividerThemeData(

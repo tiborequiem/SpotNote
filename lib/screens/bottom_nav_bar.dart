@@ -4,6 +4,7 @@ import 'home_screen.dart';
 import 'top_picks_screen.dart';
 import 'manage_spots_screen.dart';
 import 'settings_screen.dart';
+import '../services/cozy_feedback_service.dart';
 
 class BottomNavBar extends StatefulWidget {
   const BottomNavBar({super.key});
@@ -40,6 +41,7 @@ class _BottomNavBarState extends State<BottomNavBar> {
       HomeScreen(
         name: userName,
         onAddTap: () {
+          CozyFeedbackService.instance.playPopOn();
           setState(() {
             idx = 2;
           });
@@ -59,6 +61,9 @@ class _BottomNavBarState extends State<BottomNavBar> {
         ),
         child: BottomNavigationBar(
           onTap: (index) {
+            if (index != idx) {
+              CozyFeedbackService.instance.playTick();
+            }
             setState(() {
               idx = index;
             });

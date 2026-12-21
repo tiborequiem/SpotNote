@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
+import '../services/cozy_feedback_service.dart';
 import '../services/firestore_service.dart';
 import '../widgets/pixel_art.dart';
+import '../widgets/pixel_press.dart';
 
 enum _SpotSort { highest, name, defaultOrder }
 
@@ -27,65 +29,64 @@ String _formatSpotName(String raw) {
 var tagChip = ([
   String label = "Wi-Fi",
   PixelIconType icon = PixelIconType.wifi,
-  Color cl = const Color(0xFFF2B552),
+  Color cl = const Color(0xFF749E75),
   bool isSelected = false,
   VoidCallback? onTap,
 ]) {
-  return Material(
-    color: isSelected ? cl.withAlpha(32) : const Color(0xFF141016),
-    borderRadius: const BorderRadius.all(Radius.circular(4)),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Container(
-        height: 76,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(4)),
-          border: Border.all(
-            color: isSelected ? cl : cl.withAlpha(180),
-            width: 2,
+  return PixelPress(
+    onTap: onTap,
+    shadowColor: isSelected ? cl.withAlpha(110) : const Color(0xFF0C0A10),
+    depth: 2.5,
+    child: AnimatedContainer(
+      duration: const Duration(milliseconds: 90),
+      height: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+      decoration: BoxDecoration(
+        color: isSelected ? cl.withAlpha(32) : const Color(0xFF131117),
+        borderRadius: const BorderRadius.all(Radius.circular(4)),
+        border: Border.all(
+          color: isSelected ? cl : cl.withAlpha(180),
+          width: 2,
+        ),
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: cl.withAlpha(80),
+                  blurRadius: 10,
+                  spreadRadius: 0.5,
+                ),
+              ]
+            : null,
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isSelected ? cl : Colors.transparent,
+              borderRadius: const BorderRadius.all(Radius.circular(4)),
+            ),
+            child: PixelIcon(
+              type: icon,
+              color: isSelected ? const Color(0xFF131117) : cl,
+              size: 22,
+            ),
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: cl.withAlpha(85),
-                    blurRadius: 10,
-                    spreadRadius: 0.5,
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: isSelected ? cl : Colors.transparent,
-                borderRadius: const BorderRadius.all(Radius.circular(4)),
-              ),
-              child: PixelIcon(
-                type: icon,
-                color: isSelected ? const Color(0xFF141016) : cl,
-                size: 22,
-              ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: _monoBase.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? cl : const Color(0xFFEDE6DC),
             ),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _monoBase.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                color: isSelected ? cl : const Color(0xFFF2E4C9),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );
@@ -118,22 +119,22 @@ class _HomeScreenState extends State<HomeScreen> {
     {
       "title": "Cafe",
       "icon": PixelIconType.cafe,
-      "color": Color(0xFFF2B552),
+      "color": Color(0xFFDFA85A),
     },
     {
       "title": "Library",
       "icon": PixelIconType.library,
-      "color": Color(0xFF6B8F6B),
+      "color": Color(0xFF749E75),
     },
     {
       "title": "Co-Work",
       "icon": PixelIconType.cowork,
-      "color": Color(0xFFD96B43),
+      "color": Color(0xFFD47252),
     },
     {
       "title": "Rooftop",
       "icon": PixelIconType.rooftop,
-      "color": Color(0xFFE8C170),
+      "color": Color(0xFF7294B2),
     },
   ];
 
@@ -166,22 +167,35 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _toggleTag(String tag) {
+    final bool willEnable = !_activeTags.contains(tag);
+    if (willEnable) {
+      CozyFeedbackService.instance.playPopOn();
+    } else {
+      CozyFeedbackService.instance.playPopOff();
+    }
     setState(() {
-      if (_activeTags.contains(tag)) {
-        _activeTags.remove(tag);
-      } else {
+      if (willEnable) {
         _activeTags.add(tag);
+      } else {
+        _activeTags.remove(tag);
       }
     });
   }
 
   void _toggleCategory(String category) {
+    final bool willEnable = _selectedCategory != category;
+    if (willEnable) {
+      CozyFeedbackService.instance.playPopOn();
+    } else {
+      CozyFeedbackService.instance.playPopOff();
+    }
     setState(() {
-      _selectedCategory = _selectedCategory == category ? null : category;
+      _selectedCategory = willEnable ? category : null;
     });
   }
 
   void _clearFilters() {
+    CozyFeedbackService.instance.playPopOff();
     setState(() {
       _activeTags.clear();
       _selectedCategory = null;
@@ -206,13 +220,13 @@ class _HomeScreenState extends State<HomeScreen> {
   Color _crowdColor(String crowdLevel) {
     switch (crowdLevel.toLowerCase()) {
       case 'low':
-        return const Color(0xFF6B8F6B);
+        return const Color(0xFF749E75);
       case 'medium':
-        return const Color(0xFFE8C170);
+        return const Color(0xFFDFA85A);
       case 'high':
-        return const Color(0xFFD96B43);
+        return const Color(0xFFD47252);
       default:
-        return const Color(0xFFF2B552);
+        return const Color(0xFF7294B2);
     }
   }
 
@@ -283,6 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showSpotDetails(StudySpot spot) {
+    CozyFeedbackService.instance.playTick();
     final ColorScheme cs = Theme.of(context).colorScheme;
     final TextTheme tt = Theme.of(context).textTheme;
     final Map<String, Object> meta = _categoryMeta(spot.category);
@@ -382,7 +397,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           borderRadius:
                               const BorderRadius.all(Radius.circular(4)),
                           border: Border.all(
-                            color: isRated ? cs.primary : cs.outline,
+                            color: isRated ? cs.secondary : cs.outline,
                             width: 1.5,
                           ),
                         ),
@@ -393,7 +408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: _monoBase.copyWith(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: isRated ? cs.primary : mutedText,
+                            color: isRated ? cs.secondary : mutedText,
                           ),
                         ),
                       ),
@@ -410,7 +425,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           value: spot.hasWifi ? "Available" : "No Wi-Fi",
                           icon: PixelIconType.wifi,
                           accent: spot.hasWifi
-                              ? const Color(0xFF6B8F6B)
+                              ? const Color(0xFF749E75)
                               : cs.onSurface.withAlpha(110),
                         ),
                       ),
@@ -421,7 +436,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           value: spot.hasOutlets ? "Available" : "None",
                           icon: PixelIconType.outlets,
                           accent: spot.hasOutlets
-                              ? const Color(0xFFF2B552)
+                              ? const Color(0xFFDFA85A)
                               : cs.onSurface.withAlpha(110),
                         ),
                       ),
@@ -517,7 +532,10 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text("SpotNote"),
         actions: [
           IconButton(
-            onPressed: loadSpots,
+            onPressed: () {
+              CozyFeedbackService.instance.playTick();
+              loadSpots();
+            },
             icon: const Icon(Icons.refresh_rounded),
             tooltip: "Refresh spots",
           ),
@@ -530,7 +548,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: RefreshIndicator(
-          onRefresh: loadSpots,
+          onRefresh: () async {
+            await loadSpots();
+            CozyFeedbackService.instance.playPopOn();
+          },
           color: cs.primary,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -590,7 +611,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "Welcome back, ${widget.name}",
+                                studyMoodGreeting(widget.name),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: tt.headlineSmall?.copyWith(
@@ -625,7 +646,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: tagChip(
                         "Wi-Fi",
                         PixelIconType.wifi,
-                        const Color(0xFF6B8F6B),
+                        const Color(0xFF749E75),
                         _activeTags.contains("Wi-Fi"),
                         () => _toggleTag("Wi-Fi"),
                       ),
@@ -635,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: tagChip(
                         "Outlets",
                         PixelIconType.outlets,
-                        const Color(0xFFF2B552),
+                        const Color(0xFFDFA85A),
                         _activeTags.contains("Outlets"),
                         () => _toggleTag("Outlets"),
                       ),
@@ -645,7 +666,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: tagChip(
                         "Quiet",
                         PixelIconType.quiet,
-                        const Color(0xFFE8C170),
+                        const Color(0xFF7294B2),
                         _activeTags.contains("Quiet"),
                         () => _toggleTag("Quiet"),
                       ),
@@ -704,7 +725,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                     PopupMenuButton<_SpotSort>(
                       initialValue: _sortBy,
-                      onSelected: (value) => setState(() => _sortBy = value),
+                      onSelected: (value) {
+                        CozyFeedbackService.instance.playTick();
+                        setState(() => _sortBy = value);
+                      },
                       tooltip: "Sort spots",
                       color: cs.surface,
                       shape: RoundedRectangleBorder(
@@ -895,7 +919,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     Radius.circular(4),
                                   ),
                                   border: Border.all(
-                                    color: isRated ? cs.primary : cs.outline,
+                                    color: isRated ? cs.secondary : cs.outline,
                                     width: 1.5,
                                   ),
                                 ),
@@ -907,7 +931,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color:
-                                        isRated ? cs.primary : subtitleColor,
+                                        isRated ? cs.secondary : subtitleColor,
                                   ),
                                 ),
                               ),
@@ -925,7 +949,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : Icons.wifi_off_rounded,
                                       size: 15,
                                       color: spot.hasWifi
-                                          ? const Color(0xFF6B8F6B)
+                                          ? const Color(0xFF749E75)
                                           : cs.onSurface.withAlpha(85),
                                     ),
                                   ),
@@ -940,7 +964,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : Icons.battery_std_rounded,
                                       size: 15,
                                       color: spot.hasOutlets
-                                          ? const Color(0xFFF2B552)
+                                          ? const Color(0xFFDFA85A)
                                           : cs.onSurface.withAlpha(85),
                                     ),
                                   ),
@@ -1036,75 +1060,74 @@ class CategoryCard extends StatelessWidget {
     final TextTheme tt = Theme.of(context).textTheme;
     final bool isEmpty = count == 0 && !isSelected;
 
-    return Card(
-      margin: EdgeInsets.zero,
-      color: isSelected ? color.withAlpha(30) : null,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(4)),
-        side: BorderSide(
-          color: isSelected ? color : cs.outline,
-          width: isSelected ? 2 : 1.5,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: isSelected ? color : cs.surfaceContainerLowest,
-                  borderRadius: const BorderRadius.all(Radius.circular(4)),
-                  border: Border.all(
-                    color: isEmpty ? color.withAlpha(130) : color,
-                    width: 2,
-                  ),
-                ),
-                child: PixelIcon(
-                  type: icon,
-                  color: isSelected
-                      ? cs.surfaceContainerLowest
-                      : (isEmpty ? color.withAlpha(155) : color),
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: tt.titleMedium?.copyWith(
-                        color: isSelected
-                            ? color
-                            : (isEmpty ? cs.onSurface.withAlpha(175) : null),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      "$count ${count == 1 ? 'spot' : 'spots'}",
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: _monoBase.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? color.withAlpha(225)
-                            : cs.onSurface.withAlpha(isEmpty ? 120 : 185),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+    return PixelPress(
+      onTap: onTap,
+      shadowColor: isSelected ? color.withAlpha(95) : const Color(0xFF0C0A10),
+      depth: 2.5,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 90),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? color.withAlpha(30) : cs.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(4)),
+          border: Border.all(
+            color: isSelected ? color : cs.outline,
+            width: isSelected ? 2 : 1.5,
           ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: isSelected ? color : cs.surfaceContainerLowest,
+                borderRadius: const BorderRadius.all(Radius.circular(4)),
+                border: Border.all(
+                  color: isEmpty ? color.withAlpha(130) : color,
+                  width: 2,
+                ),
+              ),
+              child: PixelIcon(
+                type: icon,
+                color: isSelected
+                    ? cs.surfaceContainerLowest
+                    : (isEmpty ? color.withAlpha(155) : color),
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: tt.titleMedium?.copyWith(
+                      color: isSelected
+                          ? color
+                          : (isEmpty ? cs.onSurface.withAlpha(175) : null),
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    "$count ${count == 1 ? 'spot' : 'spots'}",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: _monoBase.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected
+                          ? color.withAlpha(225)
+                          : cs.onSurface.withAlpha(isEmpty ? 120 : 185),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

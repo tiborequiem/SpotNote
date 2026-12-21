@@ -1,4 +1,75 @@
 import 'package:flutter/material.dart';
+import '../services/cozy_feedback_service.dart';
+
+// ---------------------------------------------------------------------------
+// Time-of-Day Cozy Mood Helper
+// ---------------------------------------------------------------------------
+
+enum StudyTimeMood { morning, afternoon, dusk, night }
+
+StudyTimeMood currentStudyMood([DateTime? now]) {
+  final int hour = (now ?? DateTime.now()).hour;
+  if (hour >= 5 && hour < 12) return StudyTimeMood.morning;
+  if (hour >= 12 && hour < 17) return StudyTimeMood.afternoon;
+  if (hour >= 17 && hour < 21) return StudyTimeMood.dusk;
+  return StudyTimeMood.night;
+}
+
+String studyMoodGreeting(String name, [DateTime? now]) {
+  switch (currentStudyMood(now)) {
+    case StudyTimeMood.morning:
+      return "Quiet morning, $name";
+    case StudyTimeMood.afternoon:
+      return "Cozy afternoon, $name";
+    case StudyTimeMood.dusk:
+      return "Golden dusk, $name";
+    case StudyTimeMood.night:
+      return "Late-night study, $name";
+  }
+}
+
+List<Color> _windowSkyColors(StudyTimeMood mood) {
+  switch (mood) {
+    case StudyTimeMood.morning:
+      return const [
+        Color(0xFF1F2A3E),
+        Color(0xFF2D3F54),
+        Color(0xFF474E5E),
+      ];
+    case StudyTimeMood.afternoon:
+      return const [
+        Color(0xFF1E293B),
+        Color(0xFF2A3A4E),
+        Color(0xFF394B5C),
+      ];
+    case StudyTimeMood.dusk:
+      return const [
+        Color(0xFF1E1A30),
+        Color(0xFF33263B),
+        Color(0xFF52353E),
+      ];
+    case StudyTimeMood.night:
+      return const [
+        Color(0xFF111626),
+        Color(0xFF192038),
+        Color(0xFF252642),
+      ];
+  }
+}
+
+const List<String> _pixelHeartRows = [
+  '.kk.kk.',
+  'kppkppk',
+  'kpppppk',
+  '.kpppk.',
+  '..kpk..',
+  '...k...',
+];
+
+const Map<String, Color> _pixelHeartPalette = {
+  'k': Color(0xFF1A1412),
+  'p': Color(0xFFE07D82),
+};
 
 // ---------------------------------------------------------------------------
 // Core Pixel Grid Engine (crisp non-antialiased squares)
@@ -265,6 +336,7 @@ class PixelCatLogo extends StatefulWidget {
 class _PixelCatLogoState extends State<PixelCatLogo>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  DateTime? _petTime;
 
   static const Map<String, Color> _palette = {
     'k': Color(0xFF1A1412), // Deep ink outline
@@ -330,18 +402,58 @@ class _PixelCatLogoState extends State<PixelCatLogo>
     super.dispose();
   }
 
+  void _onPet() {
+    CozyFeedbackService.instance.playCatChirp();
+    setState(() => _petTime = DateTime.now());
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) setState(() {});
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final bool blink = _controller.value > 0.78;
-        return PixelSprite(
-          rows: blink ? _frameBlinkWag : _frameOpen,
-          palette: _palette,
-          size: widget.size,
-        );
-      },
+    return GestureDetector(
+      onTap: _onPet,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final double petElapsed = _petTime == null
+              ? 99.0
+              : DateTime.now().difference(_petTime!).inMilliseconds / 900.0;
+          final bool petActive = petElapsed >= 0 && petElapsed < 1.0;
+          final bool blink = _controller.value > 0.78 || petActive;
+          final double hopY =
+              petActive ? -3.0 * (1.0 - (petElapsed * 2 - 1).abs()).clamp(0.0, 1.0) : 0.0;
+
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Transform.translate(
+                offset: Offset(0, hopY),
+                child: PixelSprite(
+                  rows: blink ? _frameBlinkWag : _frameOpen,
+                  palette: _palette,
+                  size: widget.size,
+                ),
+              ),
+              if (petActive)
+                Positioned(
+                  top: -12 - (petElapsed * 14),
+                  child: Opacity(
+                    opacity: (1.0 - petElapsed).clamp(0.0, 1.0),
+                    child: const PixelSprite(
+                      rows: _pixelHeartRows,
+                      palette: _pixelHeartPalette,
+                      size: 16,
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -415,12 +527,13 @@ class _LoginScenePainter extends CustomPainter {
     final int winX = (cols - winW) ~/ 2;
     final int winY = 9;
 
-    // Stepped night sky inside window
-    g.rect(winX, winY, winW, winH, const Color(0xFF111524));
+    // Stepped sky inside window synced to time of day
+    final List<Color> sky = _windowSkyColors(currentStudyMood());
+    g.rect(winX, winY, winW, winH, sky[0]);
     g.rect(winX, winY + (winH * 0.45).round(), winW, winH - (winH * 0.45).round(),
-        const Color(0xFF181D32));
+        sky[1]);
     g.rect(winX, winY + (winH * 0.72).round(), winW, winH - (winH * 0.72).round(),
-        const Color(0xFF24243D));
+        sky[2]);
 
     // Twinkling pixel stars
     final List<List<int>> stars = [
@@ -526,6 +639,7 @@ class PixelStudyDeskBanner extends StatefulWidget {
 class _PixelStudyDeskBannerState extends State<PixelStudyDeskBanner>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  DateTime? _petTime;
 
   @override
   void initState() {
@@ -542,25 +656,48 @@ class _PixelStudyDeskBannerState extends State<PixelStudyDeskBanner>
     super.dispose();
   }
 
+  void _petDeskCat() {
+    CozyFeedbackService.instance.playCatChirp();
+    setState(() => _petTime = DateTime.now());
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        final int tick = (_controller.value * 4).floor() % 4;
-        return CustomPaint(
-          painter: _StudyDeskPainter(tick: tick),
-          size: Size.infinite,
-        );
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapUp: (details) {
+        final RenderBox? box = context.findRenderObject() as RenderBox?;
+        if (box == null) return;
+        // Right side of the banner hosts the sitting pixel cat.
+        if (details.localPosition.dx >= box.size.width * 0.65) {
+          _petDeskCat();
+        }
       },
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final int tick = (_controller.value * 4).floor() % 4;
+          final double petProgress = _petTime == null
+              ? 1.0
+              : DateTime.now().difference(_petTime!).inMilliseconds / 950.0;
+          return CustomPaint(
+            painter: _StudyDeskPainter(
+              tick: tick,
+              petProgress: petProgress.clamp(0.0, 1.0),
+            ),
+            size: Size.infinite,
+          );
+        },
+      ),
     );
   }
 }
 
 class _StudyDeskPainter extends CustomPainter {
   final int tick;
+  final double petProgress;
 
-  const _StudyDeskPainter({required this.tick});
+  const _StudyDeskPainter({required this.tick, this.petProgress = 1.0});
 
   static const Map<String, Color> _catPalette = {
     'k': Color(0xFF1A1412),
@@ -609,9 +746,10 @@ class _StudyDeskPainter extends CustomPainter {
     const int winY = 2;
     const int winH = 19;
 
-    g.rect(winX, winY, winW, winH, const Color(0xFF111626));
-    g.rect(winX, winY + 9, winW, 10, const Color(0xFF192038));
-    g.rect(winX, winY + 14, winW, 5, const Color(0xFF252642));
+    final List<Color> sky = _windowSkyColors(currentStudyMood());
+    g.rect(winX, winY, winW, winH, sky[0]);
+    g.rect(winX, winY + 9, winW, 10, sky[1]);
+    g.rect(winX, winY + 14, winW, 5, sky[2]);
 
     // Skyline in window
     int bx = winX + 1;
@@ -635,11 +773,19 @@ class _StudyDeskPainter extends CustomPainter {
       idx++;
     }
 
-    // Animated raindrops
+    // Animated raindrops + subtle windowsill splash ripples
     for (int i = 0; i < 18; i++) {
       final int rx = winX + 2 + ((i * 9) % (winW - 4));
       final int ry = winY + 1 + ((i * 5 + tick * 3) % (winH - 4));
       g.rect(rx, ry, 1, 2, const Color(0x77A9C4E4));
+    }
+    for (int s = 0; s < 3; s++) {
+      final int sx = winX + 5 + ((s * 17 + tick * 5) % (winW - 10));
+      g.px(sx, winY + winH - 1, const Color(0x99C7DCF2));
+      if ((s + tick) % 2 == 0) {
+        g.px(sx - 1, winY + winH - 2, const Color(0x55A9C4E4));
+        g.px(sx + 1, winY + winH - 2, const Color(0x55A9C4E4));
+      }
     }
 
     // Window frame & mullions
@@ -667,11 +813,14 @@ class _StudyDeskPainter extends CustomPainter {
     // Center-right interactive focal cluster (leaves bottom-left crisp for text)
     final int anchorX = (cols - 33).clamp(24, 150);
 
-    // Stepped warm lamp light cone onto desk
+    // Stepped warm lamp light cone onto desk + gently drifting dust motes
     g.rect(anchorX + 1, 15, 11, 3, const Color(0x28F2B552));
     g.rect(anchorX - 1, 18, 16, 4, const Color(0x2EF2B552));
     g.rect(anchorX - 3, 22, 22, 6, const Color(0x38F2B552));
     g.rect(anchorX - 1, 24, 17, 4, const Color(0x40FFDF8E));
+    g.px(anchorX + 2 + (tick % 2), 18 + ((tick + 1) % 2), const Color(0x66FFF1C9));
+    g.px(anchorX + 9 - (tick % 2), 20 - (tick % 2), const Color(0x55FFDF8E));
+    g.px(anchorX + 5, 22 - (tick % 3), const Color(0x4DFFF1C9));
 
     // Desk lamp (base, angled arm, glowing shade)
     g.rect(anchorX, 24, 5, 2, const Color(0xFF8C4830));
@@ -710,17 +859,22 @@ class _StudyDeskPainter extends CustomPainter {
 
     // Little cozy pixel cat sitting on the right side of the desk
     final int catX = anchorX + 23;
+    final bool catHappy = petProgress < 1.0;
     g.sprite(
       catX,
-      18,
-      tick == 3 ? _deskCatBlink : _deskCatOpen,
+      catHappy && petProgress < 0.35 ? 17 : 18,
+      (tick == 3 || catHappy) ? _deskCatBlink : _deskCatOpen,
       _catPalette,
     );
+    if (catHappy) {
+      final int heartY = 12 - (petProgress * 6).round();
+      g.sprite(catX + 1, heartY, _pixelHeartRows, _pixelHeartPalette);
+    }
 
     // Subtle bottom-left scrim so greeting text stays sharp
     final Paint scrim = Paint()
       ..shader = const LinearGradient(
-        colors: [Color(0xD91A151C), Color(0x991A151C), Color(0x001A151C)],
+        colors: [Color(0xD919161D), Color(0x9919161D), Color(0x0019161D)],
         stops: [0.0, 0.45, 0.78],
         begin: Alignment.bottomLeft,
         end: Alignment.topRight,
@@ -730,7 +884,7 @@ class _StudyDeskPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _StudyDeskPainter oldDelegate) =>
-      oldDelegate.tick != tick;
+      oldDelegate.tick != tick || oldDelegate.petProgress != petProgress;
 }
 
 // ---------------------------------------------------------------------------
@@ -750,6 +904,7 @@ class PixelBookshelfCatHeader extends StatefulWidget {
 class _PixelBookshelfCatHeaderState extends State<PixelBookshelfCatHeader>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  DateTime? _petTime;
 
   @override
   void initState() {
@@ -768,17 +923,30 @@ class _PixelBookshelfCatHeaderState extends State<PixelBookshelfCatHeader>
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: widget.height,
-      width: double.infinity,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final int tick = (_controller.value * 4).floor() % 4;
-          return CustomPaint(
-            painter: _BookshelfCatPainter(tick: tick),
-          );
-        },
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        CozyFeedbackService.instance.playCatChirp();
+        setState(() => _petTime = DateTime.now());
+      },
+      child: SizedBox(
+        height: widget.height,
+        width: double.infinity,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final int tick = (_controller.value * 4).floor() % 4;
+            final double petProgress = _petTime == null
+                ? 1.0
+                : DateTime.now().difference(_petTime!).inMilliseconds / 950.0;
+            return CustomPaint(
+              painter: _BookshelfCatPainter(
+                tick: tick,
+                petProgress: petProgress.clamp(0.0, 1.0),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -786,8 +954,9 @@ class _PixelBookshelfCatHeaderState extends State<PixelBookshelfCatHeader>
 
 class _BookshelfCatPainter extends CustomPainter {
   final int tick;
+  final double petProgress;
 
-  const _BookshelfCatPainter({required this.tick});
+  const _BookshelfCatPainter({required this.tick, this.petProgress = 1.0});
 
   static const Map<String, Color> _sleepCatPalette = {
     'k': Color(0xFF1A1412),
@@ -868,15 +1037,20 @@ class _BookshelfCatPainter extends CustomPainter {
     final int catX = cx - 4;
     g.sprite(catX, 8, _sleepingCat, _sleepCatPalette);
 
-    // Floating animated pixel "Z"
-    final int zY = 5 - (tick % 3);
-    final int zX = catX + 1 + (tick % 2);
-    const Color zCol = Color(0xCCF2E4C9);
-    g.rect(zX, zY, 2, 1, zCol);
-    g.px(zX, zY + 1, zCol);
-    g.rect(zX, zY + 2, 2, 1, zCol);
-    if (tick >= 2) {
-      g.px(zX + 4, zY - 1, const Color(0x88F2B552));
+    // Floating animated pixel "Z" (or heart when tapped!)
+    if (petProgress < 1.0) {
+      final int heartY = 4 - (petProgress * 4).round();
+      g.sprite(catX + 2, heartY, _pixelHeartRows, _pixelHeartPalette);
+    } else {
+      final int zY = 5 - (tick % 3);
+      final int zX = catX + 1 + (tick % 2);
+      const Color zCol = Color(0xCCEDE6DC);
+      g.rect(zX, zY, 2, 1, zCol);
+      g.px(zX, zY + 1, zCol);
+      g.rect(zX, zY + 2, 2, 1, zCol);
+      if (tick >= 2) {
+        g.px(zX + 4, zY - 1, const Color(0x88DFA85A));
+      }
     }
 
     // Small potted trailing plant on right of center gap
@@ -892,5 +1066,5 @@ class _BookshelfCatPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _BookshelfCatPainter oldDelegate) =>
-      oldDelegate.tick != tick;
+      oldDelegate.tick != tick || oldDelegate.petProgress != petProgress;
 }

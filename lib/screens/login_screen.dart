@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import '../services/cozy_feedback_service.dart';
 import '../widgets/pixel_art.dart';
 
 enum _AuthAction { none, signIn, createAccount, google }
@@ -74,6 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
             : (user?.email?.split('@').first ?? 'Student'));
 
     if (!mounted) return;
+    CozyFeedbackService.instance.playChime();
     Navigator.pushReplacementNamed(
       context,
       "/nav",

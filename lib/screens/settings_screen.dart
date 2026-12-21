@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
+import '../services/cozy_feedback_service.dart';
 import '../widgets/pixel_art.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -133,6 +134,8 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
+                    const _CozyAtmosphereCard(),
+                    const SizedBox(height: 8),
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(16.0),
@@ -191,6 +194,139 @@ class SettingsScreen extends StatelessWidget {
                     side: BorderSide(color: cs.error, width: 2),
                   ),
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CozyAtmosphereCard extends StatelessWidget {
+  const _CozyAtmosphereCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme cs = Theme.of(context).colorScheme;
+    final TextTheme tt = Theme.of(context).textTheme;
+    final CozyFeedbackService feedback = CozyFeedbackService.instance;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.headphones_rounded, size: 18, color: cs.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    "Cozy Atmosphere",
+                    style: tt.titleMedium?.copyWith(color: cs.primary),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: feedback.playChime,
+                  icon: const Icon(Icons.music_note_rounded, size: 15),
+                  label: const Text("Test"),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            ValueListenableBuilder<bool>(
+              valueListenable: feedback.sfxEnabled,
+              builder: (context, enabled, _) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text("Creamy sound effects", style: tt.bodyMedium),
+                subtitle: Text(
+                  "Soft pops, ticks, chimes & cat chirp",
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                value: enabled,
+                onChanged: feedback.setSfxEnabled,
+                activeThumbColor: cs.primary,
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: feedback.rainEnabled,
+              builder: (context, rainOn, _) => Column(
+                children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text("Rain on window", style: tt.bodyMedium),
+                    subtitle: Text(
+                      "Gentle looping background ambience",
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                    value: rainOn,
+                    onChanged: feedback.setRainEnabled,
+                    activeThumbColor: cs.secondary,
+                  ),
+                  if (rainOn)
+                    ValueListenableBuilder<double>(
+                      valueListenable: feedback.rainVolume,
+                      builder: (context, vol, _) => Row(
+                        children: [
+                          Icon(
+                            Icons.water_drop_outlined,
+                            size: 16,
+                            color: cs.secondary,
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: vol,
+                              min: 0.05,
+                              max: 1.0,
+                              activeColor: cs.secondary,
+                              inactiveColor: cs.outline,
+                              onChanged: feedback.setRainVolume,
+                            ),
+                          ),
+                          SizedBox(
+                            width: 36,
+                            child: Text(
+                              "${(vol * 100).round()}%",
+                              textAlign: TextAlign.right,
+                              style: tt.bodySmall?.copyWith(
+                                color: cs.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            ValueListenableBuilder<bool>(
+              valueListenable: feedback.hapticsEnabled,
+              builder: (context, enabled, _) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text("Subtle haptics", style: tt.bodyMedium),
+                subtitle: Text(
+                  "Tiny tactile feedback on taps & toggles",
+                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                ),
+                value: enabled,
+                onChanged: feedback.setHapticsEnabled,
+                activeThumbColor: cs.primary,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              "Tip: tap the pixel cat on Login, Home, or above for a surprise.",
+              style: tt.bodySmall?.copyWith(
+                color: cs.onSurfaceVariant.withAlpha(190),
               ),
             ),
           ],

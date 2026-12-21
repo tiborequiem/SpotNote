@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/study_spot.dart';
+import '../services/cozy_feedback_service.dart';
 import '../services/firestore_service.dart';
 import '../widgets/pixel_art.dart';
 
@@ -55,7 +56,10 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
         title: const Text("Top Picks"),
         actions: [
           IconButton(
-            onPressed: loadTopSpots,
+            onPressed: () {
+              CozyFeedbackService.instance.playTick();
+              loadTopSpots();
+            },
             icon: const Icon(Icons.refresh_rounded),
           ),
         ],
@@ -111,11 +115,14 @@ class _TopPicksScreenState extends State<TopPicksScreen> {
                                 color: cs.surfaceContainerLowest,
                                 borderRadius:
                                     const BorderRadius.all(Radius.circular(4)),
-                                border: Border.all(color: cs.primary, width: 2),
+                                border: Border.all(
+                                  color: cs.secondary,
+                                  width: 2,
+                                ),
                               ),
                               child: PixelIcon(
                                 type: PixelIconType.star,
-                                color: cs.primary,
+                                color: cs.secondary,
                                 size: 24,
                               ),
                             ),
